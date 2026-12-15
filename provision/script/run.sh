@@ -37,7 +37,9 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROVISION_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${PROVISION_DIR}/.." && pwd)"
 DATA_DIR="${PROVISION_DIR}/data"
+TOOLS_DIR="${REPO_ROOT}/tools"
 TOOLS_FILE="${DATA_DIR}/tools.list"
 LOG_FILE="/tmp/provision_$(date +%Y%m%d_%H%M%S).log"
 
@@ -83,6 +85,7 @@ header() {
 # =============================================================================
 declare -A NODE_STATUS   # node name → installed | skipped | failed | manual | missing
 declare -a TOOL_NAMES    # actual tools from tools.list (excludes internal nodes)
+declare -a INTERNAL_NAMES # internal post-install steps shown in summary
 declare -a MANUAL_STEPS  # list of manual step descriptions
 declare -a FAILED_TOOLS  # list of failed tool names
 
@@ -357,6 +360,9 @@ add_node() {
     NODE_DEPENDS["$name"]="$depends"
     NODE_OPTIONS["$name"]="$options"
     NODE_ORDER+=("$name")
+    if [[ "$type" == "internal" ]]; then
+        INTERNAL_NAMES+=("$name")
+    fi
 }
 
 load_tools() {
@@ -395,6 +401,7 @@ add_internal_nodes() {
     add_node internal setup-tilix - - "Configure Tilix as default terminal in dark mode" tilix "" || return 1
     add_node internal setup-xbindkeys - - "Start xbindkeys with copied config" "xbindkeys,setup-configs" "" || return 1
     add_node internal setup-firefox - - "Apply Firefox extension policies" "" "" || return 1
+    add_node internal setup-tools - - "Install Python tools into ~/.local/bin" python3-pip "" || return 1
 }
 
 build_topological_order() {
@@ -481,6 +488,61 @@ build_topological_order() {
     return 0
 }
 
+# Returns 0 if an internal post-install step's result is already present.
+internal_installed() {
+    local name="$1"
+
+    case "$name" in
+        git-config)
+            [[ -n "$(git config --global user.name 2>/dev/null)" && -n "$(git config --global user.email 2>/dev/null)" ]]
+            ;;
+        setup-configs)
+            grep -q "source ~/antigen.zsh" ~/.zshrc 2>/dev/null &&
+                [[ -f ~/.xbindkeysrc ]] &&
+                [[ -f "${HOME}/.local/share/applications/pycharm.desktop" ]]
+            ;;
+        setup-default-shell)
+            local zsh_path current_shell
+            zsh_path=$(which zsh 2>/dev/null || echo "")
+            current_shell=$(getent passwd "$USER" | cut -d: -f7)
+            [[ -n "$zsh_path" && "$current_shell" == "$zsh_path" ]]
+            ;;
+        setup-tilix)
+            command -v tilix &>/dev/null || return 1
+            local current_term current_theme
+            current_term=$(gsettings get org.gnome.desktop.default-applications.terminal exec 2>/dev/null | tr -d "'")
+            current_theme=$(dconf read /com/gexperts/Tilix/theme-variant 2>/dev/null | tr -d "'")
+            [[ "$current_term" == "tilix" && "$current_theme" == "dark" ]]
+            ;;
+        setup-xbindkeys)
+            [[ -f ~/.xbindkeysrc ]] && pgrep -x xbindkeys &>/dev/null
+            ;;
+        setup-firefox)
+            [[ -f /etc/firefox/policies/policies.json ]] &&
+                grep -q "treestyletab@piro.sakura.ne.jp" /etc/firefox/policies/policies.json 2>/dev/null &&
+                grep -q "uBlock0@raymondhill.net" /etc/firefox/policies/policies.json 2>/dev/null
+            ;;
+        setup-tools)
+            local scripts=(
+                src/pdfs/images_to_pdf.py
+                src/pdfs/pdf_to_pages.py
+                src/pdfs/merge_pdfs.py
+                src/meta/toolist.py
+            )
+            local rel src link
+            for rel in "${scripts[@]}"; do
+                src="${TOOLS_DIR}/${rel}"
+                link="${HOME}/.local/bin/$(basename "$rel" .py)"
+                [[ -L "$link" && -e "$link" ]] || return 1
+            done
+            python3 -c 'import PIL, pypdf' &>/dev/null
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 # =============================================================================
 # Core node processor
 # =============================================================================
@@ -515,8 +577,13 @@ process_node() {
     # --- Internal post-install nodes ---
     if [[ "$type" == "internal" ]]; then
         if $STATUS_ONLY; then
-            skip "${prefix}: ${description} (status-only, skipped)"
-            NODE_STATUS["$name"]="installed"
+            if internal_installed "$name"; then
+                skip "${prefix}: ${description}"
+                NODE_STATUS["$name"]="installed"
+            else
+                warn "${prefix}: NOT DONE — ${description}"
+                NODE_STATUS["$name"]="missing"
+            fi
             return 0
         fi
 
@@ -543,6 +610,7 @@ process_node() {
             setup-tilix)         setup_tilix || rc=$? ;;
             setup-xbindkeys)     setup_xbindkeys || rc=$? ;;
             setup-firefox)       setup_firefox || rc=$? ;;
+            setup-tools)         setup_tools || rc=$? ;;
             *)
                 fail "${prefix}: Unknown internal node"
                 rc=1
@@ -796,6 +864,59 @@ setup_firefox() {
     bash "$setup_script"
 }
 
+setup_tools() {
+    step "Installing Python tools"
+
+    local bin_dir="${HOME}/.local/bin"
+    local requirements="${TOOLS_DIR}/requirements.txt"
+    local scripts=(
+        src/pdfs/images_to_pdf.py
+        src/pdfs/pdf_to_pages.py
+        src/pdfs/merge_pdfs.py
+        src/meta/toolist.py
+    )
+
+    if [[ ! -f "$requirements" ]]; then
+        fail "Tools requirements not found at: $requirements"
+        return 1
+    fi
+
+    info "Installing Python dependencies from ${requirements} ..."
+    local -a pip_args=(install --user)
+    if compgen -G "/usr/lib/python3.*/EXTERNALLY-MANAGED" >/dev/null; then
+        pip_args+=(--break-system-packages)
+    fi
+    if ! python3 -m pip "${pip_args[@]}" -r "$requirements"; then
+        fail "Failed to install Python tool dependencies"
+        return 1
+    fi
+    ok "Python dependencies installed"
+
+    mkdir -p "$bin_dir" || return 1
+
+    local rel src name
+    for rel in "${scripts[@]}"; do
+        src="${TOOLS_DIR}/${rel}"
+        if [[ ! -f "$src" ]]; then
+            fail "Missing tool script: $src"
+            return 1
+        fi
+        chmod +x "$src" || return 1
+        name="$(basename "$rel" .py)"
+        ln -sf "$src" "${bin_dir}/${name}" || return 1
+        ok "Installed: ${name} -> ${src}"
+    done
+
+    case ":${PATH}:" in
+        *":${bin_dir}:"*)
+            ok "${bin_dir} is already on PATH"
+            ;;
+        *)
+            warn "${bin_dir} is not on current PATH (configured in ~/.zshrc; restart shell)"
+            ;;
+    esac
+}
+
 # =============================================================================
 # Final summary
 # =============================================================================
@@ -813,6 +934,18 @@ print_summary() {
             failed)    fail  "$name"; n_fail=$((n_fail + 1)) ;;
             manual)    manual "$name (manual step required)"; n_manual=$((n_manual + 1)) ;;
             missing)   warn  "$name (not installed)"; n_missing=$((n_missing + 1)) ;;
+        esac
+    done
+
+    for name in "${INTERNAL_NAMES[@]}"; do
+        local step_status="${NODE_STATUS[$name]:-unknown}"
+        local label="$name"
+        [[ "$name" == "setup-tools" ]] && label="PERSONAL TOOLS"
+        case "$step_status" in
+            installed) ok     "$label"; n_ok=$((n_ok + 1)) ;;
+            failed)    fail   "$label"; n_fail=$((n_fail + 1)) ;;
+            missing)   warn   "$label (not installed)"; n_missing=$((n_missing + 1)) ;;
+            *)         warn   "$label (${step_status})" ;;
         esac
     done
 

@@ -9,6 +9,7 @@
     aliases                 personal shell aliases
     old_configs/            legacy configs
     hardware/               USB port reference maps
+  tools/                    Python tools (meta + PDF utilities)
 
 == Setup
 
@@ -37,6 +38,7 @@ Python:  pip, virtualenv, virtualenvwrapper
 Desktop: tilix (default terminal, dark mode), xbindkeys
 Configs: ~/.zshrc, ~/.xbindkeysrc, ~/.local/share/applications/pycharm.desktop
 Firefox: Tree Style Tab, uBlock Origin (policy file)
+Python tools: images_to_pdf, pdf_to_pages, merge_pdfs, toolist (symlinked into ~/.local/bin)
 
 == Adding tools
 
