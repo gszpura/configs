@@ -35,7 +35,8 @@
 #   args:<flags>   apt/snap/script: extra arguments for the install command
 #   post:<cmd>     any type: shell command to run after successful install
 #
-# ORDERING: Tools are processed top-to-bottom. Place dependencies first.
+# ORDERING: Dependencies are resolved as a graph (topological sort via Kahn's
+# algorithm), so tools run in a valid order regardless of their line order.
 # =============================================================================
 
 
@@ -58,7 +59,6 @@ apt | rg          | ripgrep           | cmd:which rg               | Fast code/t
 apt | bat         | bat               | cmd:which batcat           | Syntax-highlighted cat (binary is 'batcat' on Ubuntu) | |
 apt | fzf         | fzf               | -                          | Fuzzy finder for files, history and more            | |
 apt | eza         | eza               | -                          | Modern ls replacement with colors and icons         | |
-apt | pcmanfm     | pcmanfm           | -                          | Lightweight graphical file manager                  | |
 
 # --- System & desktop tools --------------------------------------------------
 apt | htop        | htop              | -                          | Interactive process and resource monitor            | |
@@ -84,7 +84,7 @@ apt | python3-virtualenvwrapper | python3-virtualenvwrapper | -   | Convenient v
 # --- Zsh ecosystem (requires zsh + git to be installed first) ----------------
 
 # oh-my-zsh: the install script overwrites ~/.zshrc — our custom zshrc is
-# copied AFTER all tools are installed (see setup_configs in provision.sh).
+# copied AFTER all tools are installed (see setup-configs node in provision/script/run.sh).
 # RUNZSH=no  → don't exec zsh at the end (would pause the script)
 # CHSH=no    → don't change the default shell (we do it explicitly later)
 script | oh-my-zsh | https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh | path:~/.oh-my-zsh | Oh My Zsh framework and plugin manager | zsh,git | env:RUNZSH=no CHSH=no
@@ -98,12 +98,10 @@ url | antigen | https://raw.githubusercontent.com/zsh-users/antigen/master/bin/a
 
 # --- Fonts -------------------------------------------------------------------
 
-# Powerline patched fonts — provides "Ubuntu Mono for Powerline" and others.
-# Required for the alien oh-my-zsh theme to render segment arrows correctly.
-# The apt package (fonts-powerline) only ships the raw symbols font; the
-# patched monospace fonts live in this GitHub repo.
-# Check: "Ubuntu Mono derivative Powerline" present in fontconfig index.
-github | powerline-fonts | powerline/fonts | cmd:fc-list | grep -q "for Powerline" | Powerline-patched monospace fonts (Ubuntu Mono for Powerline etc.) | git | dir:/tmp/powerline-fonts;post:/tmp/powerline-fonts/install.sh
+# FiraCode Nerd Font — provides "FiraCode Nerd Font" and "FiraCode Nerd Font Mono".
+# Required for the alien oh-my-zsh theme to render Powerline/Nerd glyphs correctly.
+# Check: both font families present in fontconfig index.
+url | firacode-nerd-fonts | https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip | cmd:grep -qx 'FiraCode Nerd Font' <(fc-list : family) && grep -qx 'FiraCode Nerd Font Mono' <(fc-list : family) | FiraCode Nerd Font and FiraCode Nerd Font Mono (Powerline/Nerd glyphs) | | save:/tmp/FiraCode.zip;extract:~/.local/share/fonts
 
 # --- Manual steps (cannot be fully automated) --------------------------------
 manual | pycharm | https://www.jetbrains.com/pycharm/download/ | - | Download PyCharm and extract to ~/programy/pycharm/ (required for pycharm.desktop entry) | |

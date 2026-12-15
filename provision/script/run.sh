@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# provision.sh — Idempotent system provisioning script
+# run.sh — Idempotent system provisioning script
 # =============================================================================
 #
 # USAGE:
-#   ./provision.sh              Full provisioning (install everything)
-#   ./provision.sh --status     Show what is/isn't installed, no changes made
-#   ./provision.sh --help       Show this help
+#   ./run.sh              Full provisioning (install everything)
+#   ./run.sh --status     Show what is/isn't installed, no changes made
+#   ./run.sh --help       Show this help
 #
 # PREREQUISITES:
 #   1. Install git:   sudo apt install git
@@ -14,11 +14,17 @@
 #                     git config --global user.email "you@example.com"
 #   3. Add your SSH public key to GitHub/GitLab
 #   4. Clone this repo: git clone git@github.com:gszpura/configs.git ~/src/configs
-#   5. Run this script: cd ~/src/configs && bash provision.sh
+#   5. Run this script: cd ~/src/configs && bash provision/script/run.sh
+#
+# LAYOUT:
+#   provision/script/run.sh  this orchestrator
+#   provision/data/          tools.list, config files, helper scripts, Firefox setup
 #
 # TOOLS LIST:
-#   Edit tools.list to add/remove/modify tools to install.
+#   Edit provision/data/tools.list to add/remove/modify tools to install.
 #   Supported types: apt, snap, github, url, script, manual
+#   Dependencies are resolved as a DAG via topological sort (Kahn's algorithm),
+#   so tools run in a valid order regardless of their line order.
 #
 # IDEMPOTENCY:
 #   Safe to run multiple times. Already-installed tools are detected and skipped.
@@ -30,7 +36,9 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOLS_FILE="${SCRIPT_DIR}/tools.list"
+PROVISION_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DATA_DIR="${PROVISION_DIR}/data"
+TOOLS_FILE="${DATA_DIR}/tools.list"
 LOG_FILE="/tmp/provision_$(date +%Y%m%d_%H%M%S).log"
 
 # =============================================================================
@@ -73,9 +81,15 @@ header() {
 # =============================================================================
 # State tracking
 # =============================================================================
-declare -A TOOL_STATUS   # name → installed | skipped | failed | manual | missing
+declare -A NODE_STATUS   # node name → installed | skipped | failed | manual | missing
+declare -a TOOL_NAMES    # actual tools from tools.list (excludes internal nodes)
 declare -a MANUAL_STEPS  # list of manual step descriptions
 declare -a FAILED_TOOLS  # list of failed tool names
+
+# Graph data: every tool and internal post-install step is a node.
+declare -A NODE_TYPE NODE_SOURCE NODE_CHECK NODE_DESC NODE_DEPENDS NODE_OPTIONS
+declare -a NODE_ORDER=()
+declare -a TOPO_ORDER=()
 
 STATUS_ONLY=false
 
@@ -317,12 +331,12 @@ install_script() {
 }
 
 # =============================================================================
-# Core tool processor
+# Dependency graph (topological sort via Kahn's algorithm)
 # =============================================================================
 
 TOOL_NUMBER=0
 
-process_tool() {
+add_node() {
     local type="$1"
     local name="$2"
     local source="$3"
@@ -330,6 +344,155 @@ process_tool() {
     local description="$5"
     local depends="$6"
     local options="$7"
+
+    if [[ -n "${NODE_TYPE[$name]:-}" ]]; then
+        fail "Duplicate node name: '${name}'"
+        return 1
+    fi
+
+    NODE_TYPE["$name"]="$type"
+    NODE_SOURCE["$name"]="$source"
+    NODE_CHECK["$name"]="$check"
+    NODE_DESC["$name"]="$description"
+    NODE_DEPENDS["$name"]="$depends"
+    NODE_OPTIONS["$name"]="$options"
+    NODE_ORDER+=("$name")
+}
+
+load_tools() {
+    if [[ ! -f "$TOOLS_FILE" ]]; then
+        fail "tools.list not found at: $TOOLS_FILE"
+        return 1
+    fi
+
+    while IFS='|' read -r type name source check description depends options; do
+        # Skip comment lines and empty lines
+        type="${type#"${type%%[![:space:]]*}"}"   # ltrim
+        type="${type%"${type##*[![:space:]]}"}"   # rtrim
+        [[ -z "$type" || "$type" == \#* ]] && continue
+
+        # Trim all fields
+        name="${name#"${name%%[![:space:]]*}"}"; name="${name%"${name##*[![:space:]]}"}"
+        source="${source#"${source%%[![:space:]]*}"}"; source="${source%"${source##*[![:space:]]}"}"
+        check="${check#"${check%%[![:space:]]*}"}"; check="${check%"${check##*[![:space:]]}"}"
+        description="${description#"${description%%[![:space:]]*}"}"; description="${description%"${description##*[![:space:]]}"}"
+        depends="${depends#"${depends%%[![:space:]]*}"}"; depends="${depends%"${depends##*[![:space:]]}"}"
+        options="${options#"${options%%[![:space:]]*}"}"; options="${options%"${options##*[![:space:]]}"}"
+
+        # Default check to "-" if empty
+        [[ -z "$check" ]] && check="-"
+
+        add_node "$type" "$name" "$source" "$check" "$description" "$depends" "$options" || return 1
+        TOOL_NAMES+=("$name")
+    done < "$TOOLS_FILE"
+}
+
+add_internal_nodes() {
+    # Post-install steps are graph nodes too, so dependencies decide when they run.
+    add_node internal git-config - - "Configure git user name and email" git "" || return 1
+    add_node internal setup-configs - - "Copy configuration files into place" "oh-my-zsh,antigen,zsh-autosuggestions,xbindkeys" "" || return 1
+    add_node internal setup-default-shell - - "Set default shell to zsh" zsh "" || return 1
+    add_node internal setup-tilix - - "Configure Tilix as default terminal in dark mode" tilix "" || return 1
+    add_node internal setup-xbindkeys - - "Start xbindkeys with copied config" "xbindkeys,setup-configs" "" || return 1
+    add_node internal setup-firefox - - "Apply Firefox extension policies" "" "" || return 1
+}
+
+build_topological_order() {
+    local -A indegree=()
+    local -A dependents=()
+    local -A seen_deps=()
+    local name dep raw_dep deps
+
+    for name in "${NODE_ORDER[@]}"; do
+        indegree["$name"]=0
+        dependents["$name"]=""
+    done
+
+    for name in "${NODE_ORDER[@]}"; do
+        deps="${NODE_DEPENDS[$name]:-}"
+        [[ -z "$deps" || "$deps" == "-" ]] && continue
+        IFS=',' read -ra dep_list <<< "$deps"
+        for raw_dep in "${dep_list[@]}"; do
+            dep="${raw_dep#"${raw_dep%%[![:space:]]*}"}"
+            dep="${dep%"${dep##*[![:space:]]}"}"
+            [[ -z "$dep" ]] && continue
+
+            if [[ -z "${NODE_TYPE[$dep]:-}" ]]; then
+                fail "Dependency error: '${name}' requires unknown node '${dep}'"
+                return 1
+            fi
+            if [[ "$dep" == "$name" ]]; then
+                fail "Dependency error: '${name}' depends on itself"
+                return 1
+            fi
+
+            # Ignore duplicate dependency mentions for the same node
+            if [[ " ${seen_deps[$name]:-} " == *" ${dep} "* ]]; then
+                continue
+            fi
+            seen_deps["$name"]="${seen_deps[$name]:-} ${dep}"
+
+            dependents["$dep"]+="${name}"$'\n'
+            indegree["$name"]=$(( ${indegree[$name]:-0} + 1 ))
+        done
+    done
+
+    # Kahn's algorithm: start with nodes that have no prerequisites.
+    local -a queue=()
+    local qidx=0 node child
+    for name in "${NODE_ORDER[@]}"; do
+        if [[ ${indegree[$name]:-0} -eq 0 ]]; then
+            queue+=("$name")
+        fi
+    done
+
+    TOPO_ORDER=()
+    while [[ $qidx -lt ${#queue[@]} ]]; do
+        node="${queue[$qidx]}"
+        qidx=$((qidx + 1))
+        TOPO_ORDER+=("$node")
+
+        while IFS= read -r child; do
+            [[ -z "$child" ]] && continue
+            indegree["$child"]=$(( ${indegree[$child]:-0} - 1 ))
+            if [[ ${indegree[$child]} -eq 0 ]]; then
+                queue+=("$child")
+            fi
+        done <<< "${dependents[$node]:-}"
+    done
+
+    if [[ ${#TOPO_ORDER[@]} -ne ${#NODE_ORDER[@]} ]]; then
+        fail "Dependency cycle detected among these nodes:"
+        for name in "${NODE_ORDER[@]}"; do
+            local found=false
+            for node in "${TOPO_ORDER[@]}"; do
+                if [[ "$node" == "$name" ]]; then
+                    found=true
+                    break
+                fi
+            done
+            if ! $found; then
+                echo "      - ${name}" >&2
+            fi
+        done
+        return 1
+    fi
+
+    return 0
+}
+
+# =============================================================================
+# Core node processor
+# =============================================================================
+
+process_node() {
+    local name="$1"
+    local type="${NODE_TYPE[$name]}"
+    local source="${NODE_SOURCE[$name]}"
+    local check="${NODE_CHECK[$name]}"
+    local description="${NODE_DESC[$name]}"
+    local depends="${NODE_DEPENDS[$name]}"
+    local options="${NODE_OPTIONS[$name]}"
 
     TOOL_NUMBER=$((TOOL_NUMBER + 1))
     local prefix="[${TOOL_NUMBER}] ${name}"
@@ -340,7 +503,7 @@ process_tool() {
         if [[ "$source" != "-" ]]; then
             manual "        → $source"
         fi
-        TOOL_STATUS["$name"]="manual"
+        NODE_STATUS["$name"]="manual"
         if [[ "$source" != "-" ]]; then
             MANUAL_STEPS+=("${description}  ($source)")
         else
@@ -349,16 +512,63 @@ process_tool() {
         return 0
     fi
 
+    # --- Internal post-install nodes ---
+    if [[ "$type" == "internal" ]]; then
+        if $STATUS_ONLY; then
+            skip "${prefix}: ${description} (status-only, skipped)"
+            NODE_STATUS["$name"]="installed"
+            return 0
+        fi
+
+        if [[ -n "$depends" && "$depends" != "-" ]]; then
+            IFS=',' read -ra dep_list <<< "$depends"
+            for dep in "${dep_list[@]}"; do
+                dep="${dep#"${dep%%[![:space:]]*}"}"
+                dep="${dep%"${dep##*[![:space:]]}"}"
+                local dep_status="${NODE_STATUS[$dep]:-missing}"
+                if [[ "$dep_status" == "failed" || "$dep_status" == "missing" ]]; then
+                    fail "${prefix} — SKIPPED (dependency '${dep}' failed or missing)"
+                    NODE_STATUS["$name"]="failed"
+                    FAILED_TOOLS+=("$name (dep '$dep' failed)")
+                    return 0
+                fi
+            done
+        fi
+
+        local rc=0
+        case "$name" in
+            git-config)          setup_git_config || rc=$? ;;
+            setup-configs)       setup_configs || rc=$? ;;
+            setup-default-shell) setup_default_shell || rc=$? ;;
+            setup-tilix)         setup_tilix || rc=$? ;;
+            setup-xbindkeys)     setup_xbindkeys || rc=$? ;;
+            setup-firefox)       setup_firefox || rc=$? ;;
+            *)
+                fail "${prefix}: Unknown internal node"
+                rc=1
+                ;;
+        esac
+
+        if [[ $rc -eq 0 ]]; then
+            NODE_STATUS["$name"]="installed"
+        else
+            fail "${prefix}: FAILED (exit code: ${rc})"
+            NODE_STATUS["$name"]="failed"
+            FAILED_TOOLS+=("$name")
+        fi
+        return 0
+    fi
+
     # --- Check dependencies first ---
-    if [[ -n "$depends" ]]; then
+    if [[ -n "$depends" && "$depends" != "-" ]]; then
         IFS=',' read -ra dep_list <<< "$depends"
         for dep in "${dep_list[@]}"; do
             dep="${dep#"${dep%%[![:space:]]*}"}"  # ltrim whitespace
             dep="${dep%"${dep##*[![:space:]]}"}"  # rtrim whitespace
-            local dep_status="${TOOL_STATUS[$dep]:-unknown}"
+            local dep_status="${NODE_STATUS[$dep]:-unknown}"
             if [[ "$dep_status" == "failed" || "$dep_status" == "missing" ]]; then
                 fail "${prefix} — SKIPPED (dependency '${dep}' failed or missing)"
-                TOOL_STATUS["$name"]="failed"
+                NODE_STATUS["$name"]="failed"
                 FAILED_TOOLS+=("$name (dep '$dep' failed)")
                 return 0
             fi
@@ -368,14 +578,14 @@ process_tool() {
     # --- Check if already installed ---
     if check_installed "$type" "$name" "$source" "$check" "$options"; then
         skip "${prefix}: ${description}"
-        TOOL_STATUS["$name"]="installed"
+        NODE_STATUS["$name"]="installed"
         return 0
     fi
 
     # --- Status-only mode: just report missing ---
     if $STATUS_ONLY; then
         warn "${prefix}: NOT INSTALLED — ${description}"
-        TOOL_STATUS["$name"]="missing"
+        NODE_STATUS["$name"]="missing"
         return 0
     fi
 
@@ -391,7 +601,7 @@ process_tool() {
         script) install_script "$source" "$options" || exit_code=$? ;;
         *)
             fail "${prefix}: Unknown type '${type}'"
-            TOOL_STATUS["$name"]="failed"
+            NODE_STATUS["$name"]="failed"
             FAILED_TOOLS+=("$name (unknown type)")
             return 0
             ;;
@@ -409,48 +619,32 @@ process_tool() {
             fi
         fi
         ok "${prefix}: Installed successfully"
-        TOOL_STATUS["$name"]="installed"
+        NODE_STATUS["$name"]="installed"
     else
         fail "${prefix}: FAILED (exit code: ${exit_code})"
         warn "  See full output in: ${LOG_FILE}"
-        TOOL_STATUS["$name"]="failed"
+        NODE_STATUS["$name"]="failed"
         FAILED_TOOLS+=("$name")
     fi
 }
 
 # =============================================================================
-# Parse and process tools.list
+# Parse tools.list, build graph, execute in topological order
 # =============================================================================
 process_all_tools() {
-    step "Processing tools from $(basename "$TOOLS_FILE")"
+    step "Loading provisioning graph from $(basename "$TOOLS_FILE")"
 
-    if [[ ! -f "$TOOLS_FILE" ]]; then
-        fail "tools.list not found at: $TOOLS_FILE"
-        exit 1
-    fi
+    load_tools || exit 1
+    add_internal_nodes || exit 1
+    build_topological_order || exit 1
 
-    local line_num=0
-    while IFS='|' read -r type name source check description depends options; do
-        line_num=$((line_num + 1))
+    info "Execution order (${#TOPO_ORDER[@]} nodes): ${TOPO_ORDER[*]}"
 
-        # Skip comment lines and empty lines
-        type="${type#"${type%%[![:space:]]*}"}"   # ltrim
-        type="${type%"${type##*[![:space:]]}"}"   # rtrim
-        [[ -z "$type" || "$type" == \#* ]] && continue
-
-        # Trim all fields
-        name="${name#"${name%%[![:space:]]*}"}"; name="${name%"${name##*[![:space:]]}"}"
-        source="${source#"${source%%[![:space:]]*}"}"; source="${source%"${source##*[![:space:]]}"}"
-        check="${check#"${check%%[![:space:]]*}"}"; check="${check%"${check##*[![:space:]]}"}"
-        description="${description#"${description%%[![:space:]]*}"}"; description="${description%"${description##*[![:space:]]}"}"
-        depends="${depends#"${depends%%[![:space:]]*}"}"; depends="${depends%"${depends##*[![:space:]]}"}"
-        options="${options#"${options%%[![:space:]]*}"}"; options="${options%"${options##*[![:space:]]}"}"
-
-        # Default check to "-" if empty
-        [[ -z "$check" ]] && check="-"
-
-        process_tool "$type" "$name" "$source" "$check" "$description" "$depends" "$options"
-    done < "$TOOLS_FILE"
+    step "Processing provisioning graph"
+    local node
+    for node in "${TOPO_ORDER[@]}"; do
+        process_node "$node"
+    done
 }
 
 # =============================================================================
@@ -491,16 +685,16 @@ setup_configs() {
     if grep -q "source ~/antigen.zsh" ~/.zshrc 2>/dev/null; then
         skip "~/.zshrc already contains custom configuration"
     else
-        cp "${SCRIPT_DIR}/conf_files/zshrc" ~/.zshrc
-        ok "Copied conf_files/zshrc → ~/.zshrc"
+        cp "${DATA_DIR}/conf_files/zshrc" ~/.zshrc
+        ok "Copied provision/data/conf_files/zshrc → ~/.zshrc"
     fi
 
     # --- xbindkeys config ---
     if [[ -f ~/.xbindkeysrc ]]; then
         skip "~/.xbindkeysrc already exists"
     else
-        cp "${SCRIPT_DIR}/conf_files/xbindkeysrc" ~/.xbindkeysrc
-        ok "Copied conf_files/xbindkeysrc → ~/.xbindkeysrc"
+        cp "${DATA_DIR}/conf_files/xbindkeysrc" ~/.xbindkeysrc
+        ok "Copied provision/data/conf_files/xbindkeysrc → ~/.xbindkeysrc"
     fi
 
     # --- PyCharm desktop entry ---
@@ -509,8 +703,8 @@ setup_configs() {
     if [[ -f "${desktop_dir}/pycharm.desktop" ]]; then
         skip "pycharm.desktop already in ~/.local/share/applications/"
     else
-        cp "${SCRIPT_DIR}/conf_files/pycharm.desktop" "${desktop_dir}/"
-        ok "Copied conf_files/pycharm.desktop → ${desktop_dir}/"
+        cp "${DATA_DIR}/conf_files/pycharm.desktop" "${desktop_dir}/"
+        ok "Copied provision/data/conf_files/pycharm.desktop → ${desktop_dir}/"
     fi
 }
 
@@ -590,6 +784,18 @@ setup_xbindkeys() {
     ok "xbindkeys started (PID: $!)"
 }
 
+setup_firefox() {
+    step "Configuring Firefox extensions"
+
+    local setup_script="${DATA_DIR}/firefox_setup.sh"
+    if [[ ! -f "$setup_script" ]]; then
+        fail "Firefox setup script not found at: $setup_script"
+        return 1
+    fi
+
+    bash "$setup_script"
+}
+
 # =============================================================================
 # Final summary
 # =============================================================================
@@ -600,8 +806,8 @@ print_summary() {
 
     echo ""
     echo -e "${BOLD}Tool Status:${NC}"
-    for name in "${!TOOL_STATUS[@]}"; do
-        local status="${TOOL_STATUS[$name]}"
+    for name in "${TOOL_NAMES[@]}"; do
+        local status="${NODE_STATUS[$name]:-unknown}"
         case "$status" in
             installed) ok    "$name"; n_ok=$((n_ok + 1)) ;;
             failed)    fail  "$name"; n_fail=$((n_fail + 1)) ;;
@@ -625,10 +831,10 @@ print_summary() {
         done
     fi
 
-    if [[ ${#FAILED_TOOLS[@]:-0} -gt 0 ]]; then
+    if [[ -n "${FAILED_TOOLS[*]:-}" ]]; then
         echo ""
         echo -e "${BOLD}${RED}Failed Tools:${NC}"
-        for t in "${FAILED_TOOLS[@]+"${FAILED_TOOLS[@]}"}"; do
+        for t in "${FAILED_TOOLS[@]}"; do
             echo -e "  ${RED}✗${NC} $t"
         done
         echo ""
@@ -692,21 +898,8 @@ main() {
         fi
     fi
 
-    # --- Git configuration (interactive if needed) ---
-    if ! $STATUS_ONLY; then
-        setup_git_config
-    fi
-
-    # --- Process all tools ---
+    # --- Process all tools and post-install steps in dependency order ---
     process_all_tools
-
-    # --- Post-install config steps ---
-    if ! $STATUS_ONLY; then
-        setup_configs
-        setup_default_shell
-        setup_tilix
-        setup_xbindkeys
-    fi
 
     # --- Summary ---
     print_summary
@@ -721,8 +914,8 @@ main() {
         echo "  • autojump not working?  → apt-cache show autojump"
         echo "  • fzf not working?       → apt-cache show fzf"
         echo "  • bat command?           → on Ubuntu, the binary is 'batcat' (not 'bat')"
-        echo "  • alien theme broken?    → make sure FiraCode Nerd Font is set in your terminal"
-        echo "  • virtualenvwrapper?     → source ~/.local/bin/virtualenvwrapper.sh"
+        echo "  • alien theme broken?    → make sure 'FiraCode Nerd Font' or 'FiraCode Nerd Font Mono' is set in your terminal"
+        echo "  • virtualenvwrapper?     → source /usr/share/virtualenvwrapper/virtualenvwrapper.sh"
     fi
 }
 

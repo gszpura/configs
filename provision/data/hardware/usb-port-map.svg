@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1360" viewBox="0 0 1760 1360">
+<rect width="1760" height="1360" fill="#ffffff"/>
+<text x="60" y="66" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="40" font-weight="bold" fill="#0f172a" text-anchor="start">gandalf — USB port map</text>
+<text x="60" y="104" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="normal" fill="#64748b" text-anchor="start">MSI B650 GAMING PLUS WIFI (MS-7E26)  ·  built from live /sys/bus/usb data  ·  2026-11-09</text>
+<line x1="60" y1="124" x2="1700" y2="124" stroke="#e2e8f0" stroke-width="2"/>
+<rect x="50" y="150" width="880" height="700" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="74" y="190" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="start">REAR PANEL</text>
+<text x="74" y="212" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">viewed from behind · rows top → bottom as you described</text>
+<text x="100" y="250" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="start">ROW 1  (top)</text>
+<rect x="100" y="262" width="370" height="150" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="2.5"/>
+<rect x="118" y="278" width="46" height="24" rx="3" fill="#1e40af" opacity="0.18" stroke="#1e40af" stroke-width="2"/>
+<rect x="124" y="283" width="34" height="14" rx="2" fill="#1e40af" opacity="0.75"/>
+<text x="118" y="324" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">USB-A · 5 Gbps</text>
+<text x="118" y="351" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 3 · port 2</text>
+<text x="118" y="376" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">Logitech K270 — keyboard</text>
+<rect x="118" y="378" width="74.8" height="22" rx="11" fill="#15803d" opacity="0.13"/>
+<text x="127" y="394" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803d" text-anchor="start">connected</text>
+<rect x="510" y="262" width="370" height="150" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="2.5"/>
+<rect x="528" y="278" width="46" height="24" rx="3" fill="#1e40af" opacity="0.18" stroke="#1e40af" stroke-width="2"/>
+<rect x="534" y="283" width="34" height="14" rx="2" fill="#1e40af" opacity="0.75"/>
+<text x="528" y="324" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">USB-A · 5 Gbps</text>
+<text x="528" y="351" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 5 · port 1</text>
+<text x="528" y="376" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">Logitech M705 — mouse</text>
+<rect x="528" y="378" width="74.8" height="22" rx="11" fill="#15803d" opacity="0.13"/>
+<text x="537" y="394" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803d" text-anchor="start">connected</text>
+<text x="100" y="440" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="start">ROW 2  (empty)</text>
+<rect x="100" y="452" width="370" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="118" y="468" width="46" height="24" rx="3" fill="#94a3b8" opacity="0.18" stroke="#94a3b8" stroke-width="2"/>
+<rect x="124" y="473" width="34" height="14" rx="2" fill="#94a3b8" opacity="0.75"/>
+<text x="118" y="514" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">USB-A · 5 Gbps</text>
+<text x="118" y="541" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 3 · port 1</text>
+<text x="118" y="566" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">empty</text>
+<rect x="118" y="568" width="96.4" height="22" rx="11" fill="#64748b" opacity="0.13"/>
+<text x="127" y="584" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#64748b" text-anchor="start">not attached</text>
+<rect x="510" y="452" width="370" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="528" y="468" width="46" height="24" rx="3" fill="#94a3b8" opacity="0.18" stroke="#94a3b8" stroke-width="2"/>
+<rect x="534" y="473" width="34" height="14" rx="2" fill="#94a3b8" opacity="0.75"/>
+<text x="528" y="514" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">USB-A · 5 Gbps</text>
+<text x="528" y="541" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 5 · port 2</text>
+<text x="528" y="566" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">empty</text>
+<rect x="528" y="568" width="96.4" height="22" rx="11" fill="#64748b" opacity="0.13"/>
+<text x="537" y="584" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#64748b" text-anchor="start">not attached</text>
+<text x="100" y="630" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="start">ROW 3  (two cables)</text>
+<rect x="100" y="642" width="370" height="150" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="118" y="658" width="46" height="24" rx="3" fill="#0f766e" opacity="0.18" stroke="#0f766e" stroke-width="2"/>
+<rect x="124" y="663" width="34" height="14" rx="2" fill="#0f766e" opacity="0.75"/>
+<text x="118" y="704" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">rear 5 Gbps · Hub-1074</text>
+<text x="118" y="731" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 1 · port 5 → hub p2</text>
+<text x="118" y="756" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">Creative Live! Cam — camera</text>
+<rect x="118" y="758" width="146.8" height="22" rx="11" fill="#0f766e" opacity="0.13"/>
+<text x="127" y="774" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f766e" text-anchor="start">connected (USB 2.0)</text>
+<rect x="510" y="642" width="370" height="150" rx="10" fill="#fef9c3" stroke="#a16207" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="528" y="658" width="46" height="24" rx="3" fill="#a16207" opacity="0.18" stroke="#a16207" stroke-width="2"/>
+<rect x="534" y="663" width="34" height="14" rx="2" fill="#a16207" opacity="0.75"/>
+<text x="528" y="704" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">rear 5 Gbps · Hub-1074</text>
+<text x="528" y="731" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">hub p1 / p3 / p4</text>
+<text x="528" y="756" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">dangling cable — no device</text>
+<rect x="528" y="758" width="118.0" height="22" rx="11" fill="#a16207" opacity="0.13"/>
+<text x="537" y="774" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#a16207" text-anchor="start">OS sees nothing</text>
+<text x="100" y="822" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">The ASM1074 hub sits at bus 1 port 5 / bus 2 port 5; its downstream ports are p1–p4 (only p2 is used).</text>
+<rect x="960" y="150" width="750" height="420" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="984" y="190" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="start">CONTROLLERS → BUSES</text>
+<text x="984" y="212" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">what the kernel reports (PCI function, then the USB buses it owns)</text>
+<line x1="984" y1="228" x2="1600" y2="228" stroke="#e2e8f0" stroke-width="2"/>
+<text x="984" y="248" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="start">PCI function</text>
+<text x="1270" y="248" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="start">controller</text>
+<text x="1540" y="248" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="start">buses</text>
+<text x="984" y="268" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#0f172a" text-anchor="start">0000:0e:00.0</text>
+<text x="1270" y="268" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">AMD B650 chipset (1022:43f7)</text>
+<text x="1540" y="268" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 1  480M · 12p</text>
+<text x="1540" y="288" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 2  20G · 5p</text>
+<line x1="984" y1="316" x2="1600" y2="316" stroke="#eef2f7" stroke-width="1.5"/>
+<text x="984" y="340" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#0f172a" text-anchor="start">0000:11:00.3</text>
+<text x="1270" y="340" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">AMD CPU 00:08.1 (1022:15b6)</text>
+<text x="1540" y="340" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 3  480M · 2p</text>
+<text x="1540" y="360" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 4  10G · 2p</text>
+<line x1="984" y1="388" x2="1600" y2="388" stroke="#eef2f7" stroke-width="1.5"/>
+<text x="984" y="412" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#0f172a" text-anchor="start">0000:11:00.4</text>
+<text x="1270" y="412" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">AMD CPU 00:08.1 (1022:15b7)</text>
+<text x="1540" y="412" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 5  480M · 2p</text>
+<text x="1540" y="432" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 6  10G · 2p</text>
+<line x1="984" y1="460" x2="1600" y2="460" stroke="#eef2f7" stroke-width="1.5"/>
+<text x="984" y="484" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#0f172a" text-anchor="start">0000:12:00.0</text>
+<text x="1270" y="484" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">AMD CPU 00:08.3 (1022:15b8)</text>
+<text x="1540" y="484" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#334155" text-anchor="start">bus 7  480M · 1p</text>
+<line x1="984" y1="532" x2="1600" y2="532" stroke="#eef2f7" stroke-width="1.5"/>
+<rect x="50" y="870" width="880" height="330" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="74" y="910" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="start">FRONT PANEL</text>
+<text x="74" y="932" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">case connectors — internal cables go to motherboard headers</text>
+<rect x="100" y="955" width="250" height="190" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="118" y="973" width="34" height="20" rx="10" fill="#6d28d9" opacity="0.18" stroke="#6d28d9" stroke-width="2"/>
+<rect x="125" y="978" width="20" height="10" rx="5" fill="#6d28d9" opacity="0.75"/>
+<text x="118" y="1017" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">FRONT USB-C · JUSB1</text>
+<text x="118" y="1044" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">bus 7 · port 1 ?</text>
+<text x="118" y="1069" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">no typec subsystem</text>
+<rect x="118" y="1111" width="118.0" height="22" rx="11" fill="#6d28d9" opacity="0.13"/>
+<text x="127" y="1127" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#6d28d9" text-anchor="start">invisible to OS</text>
+<rect x="380" y="955" width="250" height="190" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="398" y="971" width="46" height="24" rx="3" fill="#94a3b8" opacity="0.18" stroke="#94a3b8" stroke-width="2"/>
+<rect x="404" y="976" width="34" height="14" rx="2" fill="#94a3b8" opacity="0.75"/>
+<text x="398" y="1017" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">FRONT USB-A ×2 · 5 Gbps</text>
+<text x="398" y="1044" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">JUSB2 · 19-pin</text>
+<text x="398" y="1069" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">2 ports (case cable)</text>
+<rect x="398" y="1111" width="38.8" height="22" rx="11" fill="#64748b" opacity="0.13"/>
+<text x="407" y="1127" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#64748b" text-anchor="start">idle</text>
+<rect x="660" y="955" width="250" height="190" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="678" y="971" width="34" height="24" rx="3" fill="#94a3b8" opacity="0.12" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="685" cy="979" r="1.6" fill="#94a3b8"/>
+<circle cx="685" cy="987" r="1.6" fill="#94a3b8"/>
+<circle cx="690" cy="979" r="1.6" fill="#94a3b8"/>
+<circle cx="690" cy="987" r="1.6" fill="#94a3b8"/>
+<circle cx="695" cy="979" r="1.6" fill="#94a3b8"/>
+<circle cx="695" cy="987" r="1.6" fill="#94a3b8"/>
+<circle cx="700" cy="979" r="1.6" fill="#94a3b8"/>
+<circle cx="700" cy="987" r="1.6" fill="#94a3b8"/>
+<circle cx="705" cy="979" r="1.6" fill="#94a3b8"/>
+<circle cx="705" cy="987" r="1.6" fill="#94a3b8"/>
+<text x="678" y="1017" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">FRONT USB 2.0 ×4</text>
+<text x="678" y="1044" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f172a" text-anchor="start">JUSB3 + JUSB4</text>
+<text x="678" y="1069" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="normal" fill="#334155" text-anchor="start">9-pin · 4 ports (bus 1)</text>
+<rect x="678" y="1111" width="38.8" height="22" rx="11" fill="#64748b" opacity="0.13"/>
+<text x="687" y="1127" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#64748b" text-anchor="start">idle</text>
+<text x="100" y="1180" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">No Type-C / UCSI driver is present, so a C port or cable state cannot be read. Bus 7 is the only 1-port USB 2.0 controller.</text>
+<rect x="960" y="590" width="750" height="610" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="984" y="630" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="start">THE ~60 s BOOT DELAY</text>
+<text x="984" y="652" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">unresolved target</text>
+<rect x="984" y="672" width="702" height="196" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+<text x="1004" y="706" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="27" font-weight="bold" fill="#b91c1c" text-anchor="start">usb 1-7  ·  bus 1, port 7</text>
+<text x="1004" y="733" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#7f1d1d" text-anchor="start">state = default        (every genuinely empty port = “not attached”)</text>
+<text x="1004" y="756" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#7f1d1d" text-anchor="start">connect_type = not used   (same class as 1-5 hub and 1-6 Mystic Light)</text>
+<text x="1004" y="779" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#7f1d1d" text-anchor="start">4 failed attempts → error -110 / -71 → power cycle → gives up</text>
+<text x="1004" y="802" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#7f1d1d" text-anchor="start">≈ 60 s burned; initramfs “udevadm settle” waits for it</text>
+<text x="1004" y="836" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#b91c1c" text-anchor="start">⇒ most likely an internal front-panel header cable, or a damaged port</text>
+<text x="984" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="bold" fill="#334155" text-anchor="start">RULED OUT</text>
+<text x="984" y="926" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#334155" text-anchor="start">• K270 receiver — bus 3 · port 2        • M705 receiver — bus 5 · port 1</text>
+<text x="984" y="950" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#334155" text-anchor="start">• camera — bus 1 · port 5 → hub p2      • ASM1074 hub / Mystic Light</text>
+<text x="984" y="974" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#334155" text-anchor="start">• dangling cable — would appear as 1-5.x, not 1-7</text>
+<text x="984" y="1022" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="bold" fill="#334155" text-anchor="start">NEXT TEST</text>
+<text x="984" y="1048" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#334155" text-anchor="start">Unplug the internal front-panel cables (USB-C header, then USB-2.0 headers)</text>
+<text x="984" y="1072" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#334155" text-anchor="start">at the motherboard, reboot, then run:</text>
+<rect x="984" y="1084" width="500" height="30" rx="6" fill="#0f172a"/>
+<text x="998" y="1105" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#e2e8f0" text-anchor="start">journalctl -b -k | grep -c 'usb 1-7'</text>
+<text x="984" y="1140" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="normal" fill="#64748b" text-anchor="start">0 = that cable/header was the culprit.  14 = keep looking (BIOS update next).</text>
+<text x="60" y="1250" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="start">LEGEND</text>
+<rect x="160" y="1236" width="24" height="18" rx="4" fill="#15803d" stroke="#15803d" stroke-width="2"/>
+<text x="194" y="1251" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#334155" text-anchor="start">connected device</text>
+<rect x="390" y="1236" width="24" height="18" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="424" y="1251" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#334155" text-anchor="start">empty (not attached)</text>
+<rect x="640" y="1236" width="24" height="18" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2"/>
+<text x="674" y="1251" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#334155" text-anchor="start">camera</text>
+<rect x="810" y="1236" width="24" height="18" rx="4" fill="#ffffff" stroke="#a16207" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="844" y="1251" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#334155" text-anchor="start">dangling cable</text>
+<rect x="1010" y="1236" width="24" height="18" rx="4" fill="#dc2626" stroke="#dc2626" stroke-width="2"/>
+<text x="1044" y="1251" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#334155" text-anchor="start">ghost port 1-7</text>
+<text x="60" y="1300" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#64748b" text-anchor="start">Bus/port numbers come from /sys/bus/usb. Physical row positions are your description; “?” marks an inferred assignment. Port types (5/10/20G) cross-checked with the MSI spec.</text>
+<text x="60" y="1322" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#64748b" text-anchor="start">The rear 4× USB 5 Gbps ports are fed by the onboard Hub-1074 (bus 1/2 port 5); camera = downstream port 2.</text>
+</svg>

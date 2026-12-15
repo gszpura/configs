@@ -1,34 +1,56 @@
+== Layout
+
+  provision/script/run.sh   idempotent provisioning orchestrator
+  provision/data/           everything needed to provision a fresh computer
+    tools.list              declarative tool definitions
+    conf_files/             zshrc, xbindkeysrc, pycharm.desktop
+    scripts/                mount.sh, umount.sh, run_browser.sh
+    firefox_setup.sh        Firefox extension policies
+    aliases                 personal shell aliases
+    old_configs/            legacy configs
+    hardware/               USB port reference maps
+
 == Setup
 
 Prerequisites: install git, clone this repo, then run:
 
-  bash provision.sh          # full setup
-  bash provision.sh --status # check what's installed
+  bash provision/script/run.sh          # full setup
+  bash provision/script/run.sh --status # check what's installed
 
-For Firefox extensions (Tree Style Tab, uBlock Origin):
+The script builds a dependency graph from tools.list (plus post-install config
+steps) and executes it in topological order using Kahn's algorithm. A node only
+runs after all of its prerequisites have finished.
 
-  bash firefox_setup.sh
+Firefox extensions (Tree Style Tab, uBlock Origin) are applied automatically as
+part of run.sh. To run only that step:
+
+  bash provision/data/firefox_setup.sh
 
 Tested on Ubuntu 24.04
 
 == What gets installed
 
 Shell:   zsh + oh-my-zsh + antigen + alien theme
-Prompt:  powerline fonts (Ubuntu Mono for Powerline)
+Prompt:  FiraCode Nerd Font + FiraCode Nerd Font Mono
 Tools:   fzf, eza, bat, rg, ag, autojump, vim, htop, xbindkeys
 Python:  pip, virtualenv, virtualenvwrapper
-Desktop: tilix (default terminal, dark mode), xbindkeys, pcmanfm
+Desktop: tilix (default terminal, dark mode), xbindkeys
 Configs: ~/.zshrc, ~/.xbindkeysrc, ~/.local/share/applications/pycharm.desktop
+Firefox: Tree Style Tab, uBlock Origin (policy file)
 
 == Adding tools
 
-Edit tools.list — each line defines one tool:
+Edit provision/data/tools.list — each line defines one tool:
   type | name | source | check | description | depends | options
 
 Supported types: apt, snap, github, url, script, manual
 
+Use the `depends` column (comma-separated node names) to declare prerequisites.
+The graph is validated for unknown dependencies and cycles before anything runs.
+
 == Manual steps (after running scripts)
 
 - Install PyCharm to ~/programy/pycharm/ (matches pycharm.desktop entry)
-- Set terminal font to "Ubuntu Mono for Powerline"
+- Set terminal font to "FiraCode Nerd Font" or "FiraCode Nerd Font Mono"
 - Add SSH key to GitHub: cat ~/.ssh/id_*.pub
+- Configure Firefox Multi-Account Containers manually

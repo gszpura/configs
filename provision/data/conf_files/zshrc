@@ -68,7 +68,7 @@ export FZF_CTRL_T_OPTS="--preview 'batcat -n --color=always --line-range :500 {}
 
 # tools config
 export WORKON_HOME=~/Envs
-export PATH=$PATH:/home/greg/src/configs/scripts
+export PATH=$PATH:/home/greg/src/configs/provision/data/scripts
 export PATH=$PATH:/home/greg/programy/pycharm-community-2024.3.2/bin
 
 # aliases
