@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page blocked</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="blocked.css" />
+    <script type="module" src="blocked.js"></script>
+  </head>
+  <body class="blocked-page">
+    <main class="blocked-shell">
+      <section class="blocked-card" aria-labelledby="blocked-title">
+        <header class="brand-row">
+          <img src="../icons/icon-48.png" width="26" height="26" alt="" />
+          <span>Scheduled Site Blocker</span>
+        </header>
+
+        <div class="state-icon" aria-hidden="true">
+          <svg id="icon-blocked" viewBox="0 0 48 48" width="36" height="36" fill="none">
+            <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" />
+            <path d="M24 14v10l6.5 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="icon-allowed" viewBox="0 0 48 48" width="36" height="36" fill="none" hidden>
+            <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" />
+            <path d="M16 24.5l5.5 5.5L32.5 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="icon-neutral" viewBox="0 0 48 48" width="36" height="36" fill="none" hidden>
+            <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" />
+            <path d="M24 22v10M24 15.5v.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <p id="state-kicker" class="state-kicker">Blocked by schedule</p>
+        <h1 id="blocked-title">This page is blocked</h1>
+        <p id="state-message" class="state-message">
+          This page is not available under your current schedules.
+        </p>
+
+        <div id="schedule-card" class="schedule-card" hidden>
+          <span id="schedule-label" class="schedule-label">Available only</span>
+          <p id="schedule-text" class="schedule-text"></p>
+          <p id="next-text" class="next-text"></p>
+        </div>
+
+        <p id="local-time" class="local-time"></p>
+
+        <div class="actions">
+          <a id="primary-action" class="button-link primary" hidden></a>
+          <a class="button-link secondary" href="options.html">Manage schedules</a>
+        </div>
+
+        <p class="privacy-note">Respect the limit you set. Times use this device’s local time zone.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+.env
+.env.*
+dist/
+__pycache__/
+*.pyc
+tests/.integration-*/
+tests/.ssb-probe-*/
+tests/.geckodriver.log

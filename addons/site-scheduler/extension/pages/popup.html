@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scheduled Site Blocker</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body class="popup">
+    <main class="popup-shell">
+      <header class="popup-head">
+        <div>
+          <p class="eyebrow">Scheduled Site Blocker</p>
+          <h1>Today’s limits</h1>
+        </div>
+        <span id="popup-clock" class="clock" aria-label="Local time">--:--</span>
+      </header>
+
+      <p id="popup-summary" class="popup-summary">Loading…</p>
+
+      <div id="popup-empty" class="popup-empty" hidden>
+        <p class="popup-empty-title">Nothing is scheduled yet.</p>
+        <p>Add a site and choose when it is allowed.</p>
+      </div>
+
+      <div id="popup-list" class="popup-list"></div>
+
+      <button id="manage" class="primary manage-button" type="button">Manage schedules</button>
+    </main>
+  </body>
+</html>

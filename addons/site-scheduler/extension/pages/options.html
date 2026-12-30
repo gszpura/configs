@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manage schedules — Scheduled Site Blocker</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Scheduled Site Blocker</p>
+          <h1>Your time, on purpose.</h1>
+          <p class="lede">
+            Sites are blocked by default. Add a site, then choose the windows when it is allowed.
+            Everything runs locally in Firefox.
+          </p>
+        </div>
+        <button id="add-site" class="primary add-button" type="button">
+          <span aria-hidden="true">+</span> Add site
+        </button>
+      </header>
+
+      <section class="summary" aria-label="Current summary">
+        <div class="summary-item">
+          <strong id="summary-sites">0</strong>
+          <span>scheduled</span>
+        </div>
+        <div class="summary-item">
+          <strong id="summary-blocked">0</strong>
+          <span>blocked now</span>
+        </div>
+        <div class="summary-item summary-time">
+          <strong id="summary-time">--:--</strong>
+          <span>local time</span>
+        </div>
+      </section>
+
+      <p id="page-notice" class="page-notice" role="status" hidden></p>
+
+      <section class="panel" aria-labelledby="schedules-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="schedules-heading">Schedules</h2>
+            <p>Changes take effect immediately, including in tabs that are already open.</p>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48" fill="none">
+              <rect x="8" y="10" width="32" height="30" rx="8" stroke="currentColor" stroke-width="2.5" />
+              <path d="M8 19h32" stroke="currentColor" stroke-width="2.5" />
+              <path d="M16 6v8M32 6v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M20 28l3 3 6-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>No sites are scheduled yet</h3>
+          <p>Add YouTube or another distraction, then mark the times when you actually want it available.</p>
+          <button id="empty-add" class="secondary" type="button">Add your first site</button>
+        </div>
+
+        <div id="site-list" class="site-list"></div>
+      </section>
+
+      <footer class="footnote">
+        <p>
+          Times use this device’s local time zone. A site is available only during its listed
+          windows; no windows means it is blocked at all times.
+        </p>
+      </footer>
+    </main>
+
+    <dialog id="editor" class="editor" aria-labelledby="editor-title">
+      <form id="editor-form" novalidate>
+        <header class="dialog-head">
+          <div>
+            <p class="eyebrow">Schedule</p>
+            <h2 id="editor-title">Add a site</h2>
+          </div>
+          <button id="close-editor" class="icon-button" type="button" aria-label="Close without saving">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+
+        <p id="editor-error" class="form-error" role="alert" hidden></p>
+
+        <div class="field">
+          <label for="site-domain">Website</label>
+          <input
+            id="site-domain"
+            name="domain"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="youtube.com"
+            required
+          />
+          <p id="domain-hint" class="hint">
+            Paste a link or enter a domain. Subdomains such as music.youtube.com are included.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="site-label">Display name <span class="optional">optional</span></label>
+          <input id="site-label" name="label" type="text" maxlength="80" autocomplete="off" placeholder="YouTube" />
+        </div>
+
+        <div class="windows-heading">
+          <div>
+            <h3>Allowed windows</h3>
+            <p>Add the times when this site may be opened.</p>
+          </div>
+          <button id="add-window" class="secondary small" type="button">
+            <span aria-hidden="true">+</span> Add window
+          </button>
+        </div>
+
+        <div id="windows" class="windows"></div>
+        <p id="no-windows" class="no-windows" hidden>
+          No windows yet — this site will be blocked at all times. Add a window to allow it sometimes.
+        </p>
+
+        <label class="check-card" for="block-shorts">
+          <input id="block-shorts" type="checkbox" />
+          <span>
+            <strong>Always block Shorts</strong>
+            <span>
+              Blocks <code>/shorts</code> pages for this site even during its allowed windows.
+              YouTube Shorts live at <code>youtube.com/shorts</code>.
+            </span>
+          </span>
+        </label>
+
+        <div class="preview" aria-live="polite">
+          <span class="preview-label">Schedule preview</span>
+          <p id="schedule-preview" class="preview-schedule">Always blocked</p>
+          <p id="status-preview" class="preview-status"></p>
+        </div>
+
+        <footer class="dialog-actions">
+          <button id="cancel-edit" class="ghost" type="button">Cancel</button>
+          <button id="save-site" class="primary" type="submit">Save site</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <template id="window-template">
+      <fieldset class="window-card">
+        <legend class="sr-only">Allowed window</legend>
+        <div class="window-top">
+          <span class="window-title">Window <span data-window-number></span></span>
+          <button class="ghost small" type="button" data-action="remove-window">Remove</button>
+        </div>
+
+        <div class="day-grid" role="group" aria-label="Days on which this window starts">
+          <label class="day-chip">
+            <input type="checkbox" value="1" /><span>Mon</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="2" /><span>Tue</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="3" /><span>Wed</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="4" /><span>Thu</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="5" /><span>Fri</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="6" /><span>Sat</span>
+          </label>
+          <label class="day-chip">
+            <input type="checkbox" value="0" /><span>Sun</span>
+          </label>
+        </div>
+
+        <div class="time-grid">
+          <label>
+            <span>From</span>
+            <input type="time" data-field="start" step="60" required />
+          </label>
+          <span class="time-separator" aria-hidden="true">to</span>
+          <label>
+            <span>Until</span>
+            <input type="time" data-field="end" step="60" required />
+          </label>
+        </div>
+        <p class="window-hint">
+          If “Until” is the same as or earlier than “From”, the window ends the next day.
+          00:00 to 00:00 means all day.
+        </p>
+      </fieldset>
+    </template>
+  </body>
+</html>

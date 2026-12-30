@@ -1,0 +1,179 @@
+body.blocked-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 28px 20px;
+  background:
+    radial-gradient(circle at 16% 12%, color-mix(in srgb, var(--danger) 12%, transparent), transparent 27rem),
+    radial-gradient(circle at 86% 88%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 27rem),
+    var(--bg);
+}
+
+body.blocked-page[data-state="allowed"] {
+  background:
+    radial-gradient(circle at 16% 12%, color-mix(in srgb, var(--ok) 14%, transparent), transparent 27rem),
+    radial-gradient(circle at 86% 88%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 27rem),
+    var(--bg);
+}
+
+.blocked-shell {
+  width: min(610px, 100%);
+}
+
+.blocked-card {
+  padding: 27px 32px 25px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 30px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.brand-row img {
+  border-radius: 7px;
+}
+
+.state-icon {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
+  place-items: center;
+  border-radius: 19px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+body.blocked-page[data-state="allowed"] .state-icon {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+body.blocked-page[data-state="neutral"] .state-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.state-kicker {
+  margin-bottom: 0.4rem;
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.blocked-page[data-state="allowed"] .state-kicker {
+  color: var(--ok);
+}
+
+body.blocked-page[data-state="neutral"] .state-kicker {
+  color: var(--accent);
+}
+
+.blocked-card h1 {
+  margin-bottom: 0.55rem;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.85rem, 5vw, 2.55rem);
+  font-weight: 790;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.state-message {
+  max-width: 34rem;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.schedule-card {
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border));
+  border-radius: 13px;
+  background: var(--accent-soft);
+}
+
+.schedule-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.schedule-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.03rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.next-text {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+
+.local-time {
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.actions .button-link {
+  min-height: 2.65rem;
+  padding-inline: 1.1rem;
+}
+
+.privacy-note {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  body.blocked-page {
+    padding: 14px;
+  }
+
+  .blocked-card {
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+  }
+
+  .brand-row {
+    margin-bottom: 24px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions .button-link {
+    width: 100%;
+  }
+}

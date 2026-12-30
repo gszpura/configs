@@ -1,0 +1,30 @@
+/*
+ * Active only while content/shorts-ui.js sets data-ssb-hide-shorts on <html>.
+ * Selectors target YouTube's Shorts shelves, navigation/tab entries and
+ * video cards linking to Shorts. Kept deliberately conservative so ordinary
+ * videos and navigation stay usable.
+ */
+
+html[data-ssb-hide-shorts] ytd-reel-shelf-renderer,
+html[data-ssb-hide-shorts] ytd-rich-shelf-renderer[is-shorts],
+html[data-ssb-hide-shorts] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-ssb-hide-shorts] ytm-reel-shelf-renderer,
+html[data-ssb-hide-shorts] ytm-shorts-lockup-view-model,
+html[data-ssb-hide-shorts] ytm-shorts-lockup-view-model-v2,
+html[data-ssb-hide-shorts] ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+html[data-ssb-hide-shorts] ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+html[data-ssb-hide-shorts] yt-tab-shape[tab-identifier="shorts"],
+html[data-ssb-hide-shorts] tp-yt-paper-tab:has(a[href$="/shorts"]),
+html[data-ssb-hide-shorts] paper-tab:has(a[href$="/shorts"]),
+html[data-ssb-hide-shorts] [role="tab"]:has(a[href$="/shorts"]),
+html[data-ssb-hide-shorts] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] ytd-video-renderer:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] ytd-playlist-video-renderer:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] yt-lockup-view-model:has(a[href^="/shorts/"]),
+html[data-ssb-hide-shorts] a[href="/shorts"],
+html[data-ssb-hide-shorts] a[href^="/shorts/"],
+html[data-ssb-hide-shorts] a[href^="/shorts?"] {
+  display: none !important;
+}
